@@ -1,0 +1,5 @@
+{
+  "name": "Admin-Powered AI Chat",
+  "description": "A chat application where users interact with what they think is an AI, but responses are provided in real-time by an admin through a separate panel.",
+  "requestFramePermissions": []
+}
