@@ -1,46 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin-Powered AI Chat</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              'brand-bg': '#121212',
-              'surface': '#1e1e1e',
-              'primary': '#6a5af9',
-              'primary-hover': '#5a4ae9',
-              'user-bubble': '#6a5af9',
-              'ai-bubble': '#3a3a3a',
-              'text-primary': '#ffffff',
-              'text-secondary': '#b0b0b0',
-              'border-color': '#444444',
-            }
-          }
-        }
-      }
-    </script>
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
-    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
-    "firebase/": "https://aistudiocdn.com/firebase@^12.4.0/"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Power AI</title>
+<style>
+/* Reset */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Body & font */
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0e0e0e; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; }
+
+/* Chat container */
+#chat { width: 420px; height: 80vh; display: flex; flex-direction: column; border-radius: 15px; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.7); background: #1a1a1a; }
+
+/* Header gradient */
+#header { height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; background: linear-gradient(90deg, #6a11cb, #2575fc); text-shadow: 1px 1px 5px rgba(0,0,0,0.5); }
+
+/* Messages area */
+#messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+/* Message bubbles */
+.msg { padding: 10px 15px; border-radius: 15px; max-width: 75%; word-wrap: break-word; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.user { background: #2575fc; align-self: flex-end; color: #fff; }
+.admin { background: #333; align-self: flex-start; color: #fff; }
+
+/* Input area */
+#inputZone { display: flex; gap: 8px; padding: 10px; background: #121212; }
+#inputZone input { flex: 1; padding: 12px; border-radius: 10px; border: none; outline: none; background: #222; color: #fff; }
+#inputZone button { padding: 12px 20px; border-radius: 10px; border: none; background: #6a11cb; background: linear-gradient(90deg, #6a11cb, #2575fc); color: #fff; cursor: pointer; font-weight: bold; transition: 0.2s; }
+#inputZone button:hover { opacity: 0.9; }
+</style>
 </head>
-  <body class="bg-brand-bg text-text-primary">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+<body>
+<div id="chat">
+  <div id="header">Power AI</div>
+  <div id="messages"></div>
+  <div id="inputZone">
+    <input type="text" id="msg" placeholder="Écris un message..." />
+    <button id="send">Envoyer</button>
+  </div>
+</div>
+
+<script>
+let userId = null;
+const ws = new WebSocket(`wss://${window.location.host}`);
+const messagesDiv = document.getElementById("messages");
+const input = document.getElementById("msg");
+const sendBtn = document.getElementById("send");
+
+function addMessage(text, sender) {
+  const div = document.createElement("div");
+  div.className = `msg ${sender}`;
+  div.textContent = text;
+  messagesDiv.appendChild(div);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+ws.onmessage = event => {
+  const data = JSON.parse(event.data);
+  if (data.type === "init") {
+    userId = data.userId;
+    data.messages.forEach(m => addMessage(m.text, m.sender));
+  } else if (data.sender) {
+    addMessage(data.text, data.sender);
+  }
+};
+
+sendBtn.onclick = () => {
+  if (input.value.trim() !== "") {
+    ws.send(JSON.stringify({ text: input.value }));
+    addMessage(input.value, "user");
+    input.value = "";
+  }
+};
+</script>
+</body>
 </html>
